@@ -1,6 +1,6 @@
 # bedrock-profile-http ChangeLog
 
-## 26.4.0 - 2026-12-dd
+## 26.4.0 - 2026-12-15
 
 ### Added
 - Allow meter creation zcaps to be configured by service type using
