@@ -8,6 +8,9 @@ import {config} from '@bedrock/core';
 import {create} from 'apisauce';
 import https from 'node:https';
 import {mockData} from './mock.data.js';
+import {
+  processMeterCreationConfig
+} from '@bedrock/profile-http/lib/zcapClient.js';
 
 let accounts;
 let api;
@@ -209,6 +212,72 @@ describe('profiles', () => {
       result.status.should.equal(403);
       result.ok.should.equal(false);
       result.data.message.should.equal('The "account" is not authorized.');
+    });
+
+    describe('meter creation zcaps', () => {
+      const cfg = config['profile-http'];
+      const {meterCreationAllowList} = config['meter-http'];
+      const {
+        edvMeterCreationZcap, webKmsMeterCreationZcap, meterCreationZcaps
+      } = cfg;
+      before(() => {
+        cfg.defaultProducts['vc-issuer'] =
+          mockData.productIdMap.get('vc-issuer');
+      });
+      after(() => {
+        delete cfg.defaultProducts['vc-issuer'];
+      });
+      afterEach(() => {
+        config['meter-http'].meterCreationAllowList = meterCreationAllowList;
+        cfg.edvMeterCreationZcap = edvMeterCreationZcap;
+        cfg.webKmsMeterCreationZcap = webKmsMeterCreationZcap;
+        cfg.meterCreationZcaps = meterCreationZcaps;
+        processMeterCreationConfig();
+      });
+      it('use the zcap configured for each service type', async () => {
+        const {account: {id: account}} = accounts['alpha@example.com'];
+        const didMethod = 'v1';
+        const {meterCreationZcap, meterCreator} = mockData;
+        config['meter-http'].meterCreationAllowList = [meterCreator];
+        cfg.meterCreationZcaps = {
+          edv: meterCreationZcap,
+          webkms: meterCreationZcap,
+          'vc-issuer': meterCreationZcap
+        };
+        // ignore the old settings when the map has a zcap for the service
+        cfg.edvMeterCreationZcap = '{}';
+        cfg.webKmsMeterCreationZcap = '{}';
+        processMeterCreationConfig();
+
+        const result = await api.post('/profiles', {account, didMethod});
+        result.status.should.equal(200);
+        result.data.meters.should.have.length(3);
+      });
+      it('use the existing EDV and WebKMS zcaps as defaults', async () => {
+        const {account: {id: account}} = accounts['alpha@example.com'];
+        const didMethod = 'v1';
+        const {meterCreationZcap, meterCreator} = mockData;
+        config['meter-http'].meterCreationAllowList = [meterCreator];
+        cfg.meterCreationZcaps = {'vc-issuer': meterCreationZcap};
+        cfg.edvMeterCreationZcap = meterCreationZcap;
+        cfg.webKmsMeterCreationZcap = meterCreationZcap;
+        processMeterCreationConfig();
+
+        const result = await api.post('/profiles', {account, didMethod});
+        result.status.should.equal(200);
+        result.data.meters.should.have.length(3);
+      });
+      it('reject an unauthorized issuer meter zcap', async () => {
+        const {account: {id: account}} = accounts['alpha@example.com'];
+        const didMethod = 'v1';
+        // the app can invoke the root zcap, but the delegator cannot
+        cfg.meterCreationZcaps = {'vc-issuer': mockData.meterCreationZcap};
+        processMeterCreationConfig();
+
+        const result = await api.post('/profiles', {account, didMethod});
+        result.status.should.equal(500);
+        result.data.name.should.equal('OperationError');
+      });
     });
   }); // end create a new profile
 });

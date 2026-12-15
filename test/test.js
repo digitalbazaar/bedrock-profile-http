@@ -171,6 +171,16 @@ bedrock.events.on('bedrock.ready', async () => {
     .readWriteExchanges = JSON.stringify(readWriteExchanges);
   // re-process interactions config
   processInteractionConfig();
+
+  // delegate meter creation to the application
+  const zcap = await zcapClient.delegate({
+    invocationTarget: `${baseUri}/meters`,
+    controller: ZCAP_CLIENT.invocationSigner.id,
+    expires: new Date(Date.now() + 1000 * 60 * 60),
+    allowedActions: ['write']
+  });
+  mockData.meterCreationZcap = JSON.stringify(zcap);
+  mockData.meterCreator = capabilityAgent.id;
 });
 
 import '@bedrock/test';
