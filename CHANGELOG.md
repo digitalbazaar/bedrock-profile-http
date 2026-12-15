@@ -6,6 +6,9 @@
 - Create a meter for each product in `config['profile-http'].defaultProducts`
   when creating a profile.
 
+### Changed
+- Require `@bedrock/profile@26.6.1` peer dependency.
+
 ## 26.2.7 - 2026-11-20
 
 ### Changed
