@@ -54,6 +54,12 @@ config.notify.push.hmacKey = {
   secretKeyMultibase: 'uogHy02QDNPX4GID7dGUSGuYQ_Gv0WOIcpmTuKgt1ZNz7_4'
 };
 
+// use the workflow service identity for VC services not installed in tests
+const {services} = config['app-identity'].seeds;
+for(const serviceType of ['vc-issuer', 'vc-verifier', 'vc-status']) {
+  services[serviceType] = {...services['vc-workflow'], serviceType};
+}
+
 // create application identity for service with refresh
 config['app-identity'].seeds.services.refreshing = {
   id: 'did:key:z6MkqhgbwggDuoHeru2GSDmZN6V2oPs1vHZoXhEVJnKpDzEz',

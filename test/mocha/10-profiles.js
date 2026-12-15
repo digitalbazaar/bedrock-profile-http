@@ -2,6 +2,7 @@
  * Copyright (c) 2020-2025 Digital Bazaar, Inc. All rights reserved.
  */
 import * as helpers from './helpers.js';
+import {meters as bedrockMeters} from '@bedrock/meter';
 import {config} from '@bedrock/core';
 // apisauce is a wrapper around axios that provides improved error handling
 import {create} from 'apisauce';
@@ -52,6 +53,76 @@ describe('profiles', () => {
 
       const {meters, id: profileId} = result.data;
       _shouldHaveMeters({meters, profileId});
+    });
+    it('create meters for additional products', async () => {
+      const {account: {id: account}} = accounts['alpha@example.com'];
+      const didMethod = 'v1';
+      const {defaultProducts} = config['profile-http'];
+      const serviceTypes = [
+        'vc-issuer', 'vc-verifier', 'vc-workflow', 'vc-status'
+      ];
+      let result;
+      let error;
+      try {
+        for(const type of serviceTypes) {
+          defaultProducts[type] = mockData.productIdMap.get(type);
+        }
+        result = await api.post('/profiles', {account, didMethod});
+      } catch(e) {
+        error = e;
+      } finally {
+        for(const type of serviceTypes) {
+          delete defaultProducts[type];
+        }
+      }
+      assertNoError(error);
+      result.status.should.equal(200);
+      const {meters, id: profileId} = result.data;
+      meters.should.have.length(6);
+      for(const type of serviceTypes) {
+        const {meter} = meters.find(m => m.meter.serviceType === type);
+        meter.profile.should.equal(profileId);
+        meter.referenceId.should.equal(`profile:core:${type}`);
+        const id = meter.id.split('/').pop();
+        const record = await bedrockMeters.get({id});
+        record.meter.controller.should.equal(profileId);
+        record.meter.product.id.should.equal(mockData.productIdMap.get(type));
+      }
+
+      result = await api.get(`/profile-agents/?account=${account}`);
+      result.status.should.equal(200);
+      const [{profileMeters}] = result.data;
+      profileMeters.should.have.length(6);
+      const ids = profileMeters.map(({meter}) => meter.id);
+      for(const {meter} of meters) {
+        ids.should.include(meter.id);
+      }
+    });
+    it('create a meter for another configured product', async () => {
+      const {account: {id: account}} = accounts['alpha@example.com'];
+      const didMethod = 'v1';
+      const {defaultProducts} = config['profile-http'];
+      const productId = mockData.productIdMap.get('refreshing');
+      let result;
+      let error;
+      try {
+        defaultProducts.refreshing = productId;
+        result = await api.post('/profiles', {account, didMethod});
+      } catch(e) {
+        error = e;
+      } finally {
+        delete defaultProducts.refreshing;
+      }
+      assertNoError(error);
+      result.status.should.equal(200);
+      const {meters, id: profileId} = result.data;
+      meters.should.have.length(3);
+      const {meter} = meters.find(m => m.meter.serviceType === 'refreshing');
+      meter.referenceId.should.equal('profile:core:refreshing');
+      const id = meter.id.split('/').pop();
+      const record = await bedrockMeters.get({id});
+      record.meter.controller.should.equal(profileId);
+      record.meter.product.id.should.equal(productId);
     });
     it('create a new profile with didMethod and didOptions', async () => {
       const {account: {id: account}} = accounts['alpha@example.com'];

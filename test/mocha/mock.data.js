@@ -21,9 +21,18 @@ mockData.productIdMap = new Map([
   // edv service
   ['edv', 'urn:uuid:dbd15f08-ff67-11eb-893b-10bf48838a41'],
   ['urn:uuid:dbd15f08-ff67-11eb-893b-10bf48838a41', 'edv'],
+  // issuer service
+  ['vc-issuer', 'urn:uuid:0cfb5b2e-e384-4882-9bc4-60798bb35527'],
+  ['urn:uuid:0cfb5b2e-e384-4882-9bc4-60798bb35527', 'vc-issuer'],
+  // verifier service
+  ['vc-verifier', 'urn:uuid:9b5ca71c-a338-4dab-a6c6-2184ecfda73b'],
+  ['urn:uuid:9b5ca71c-a338-4dab-a6c6-2184ecfda73b', 'vc-verifier'],
   // workflow service
-  ['vc-workflow', 'urn:uuid:146b6a5b-eade-4612-a215-1f3b5f03d648'],
-  ['urn:uuid:146b6a5b-eade-4612-a215-1f3b5f03d648', 'vc-workflow'],
+  ['vc-workflow', 'urn:uuid:d7b47b32-2c9f-4f2e-9baf-98a71e16e914'],
+  ['urn:uuid:d7b47b32-2c9f-4f2e-9baf-98a71e16e914', 'vc-workflow'],
+  // status service
+  ['vc-status', 'urn:uuid:559c5713-a1d2-432c-b298-9335e1d25576'],
+  ['urn:uuid:559c5713-a1d2-432c-b298-9335e1d25576', 'vc-status'],
   // refreshing service for testing refresh feature
   ['refreshing', 'urn:uuid:c48900f6-cb4f-4c7e-bbd6-afdc2cc4b070'],
   ['urn:uuid:c48900f6-cb4f-4c7e-bbd6-afdc2cc4b070', 'refreshing']
