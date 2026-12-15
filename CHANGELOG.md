@@ -1,5 +1,11 @@
 # bedrock-profile-http ChangeLog
 
+## 26.3.0 - 2026-12-dd
+
+### Added
+- Create a meter for each product in `config['profile-http'].defaultProducts`
+  when creating a profile.
+
 ## 26.2.7 - 2026-11-20
 
 ### Changed
