@@ -1,5 +1,13 @@
 # bedrock-profile-http ChangeLog
 
+## 26.4.0 - 2026-12-dd
+
+### Added
+- Allow meter creation zcaps to be configured by service type using
+  `config['profile-http'].meterCreationZcaps`. Entries for `edv` and `webkms`
+  take precedence over `edvMeterCreationZcap` and `webKmsMeterCreationZcap`,
+  respectively.
+
 ## 26.3.0 - 2026-12-15
 
 ### Added
