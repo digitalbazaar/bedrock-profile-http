@@ -11,7 +11,7 @@
     "coverage-report": "c8 report"
   },
   "dependencies": {
-    "@bedrock/account": "^10.1.0",
+    "@bedrock/account": "^10.3.0",
     "@bedrock/app-identity": "^4.2.0",
     "@bedrock/core": "^6.3.0",
     "@bedrock/did-context": "^6.0.0",

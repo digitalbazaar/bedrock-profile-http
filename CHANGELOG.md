@@ -1,5 +1,27 @@
 # bedrock-profile-http ChangeLog
 
+## 26.5.0 - 2026-12-dd
+
+### Added
+- Use the account's policy, from `getPolicy()` in `@bedrock/account`, when
+  creating profiles and profile agents:
+  - `profiles.defaultProducts` sets the products to create meters for. It
+    replaces all of `config['profile-http'].defaultProducts` for that account
+    and must include `edv` and `webkms`.
+  - `profiles.limits.profileAgents` sets the maximum number of profile agents
+    for the account, in place of
+    `config['profile-http'].limits.profileAgents`.
+  - An account whose policy does not set these uses the config as before.
+
+### Changed
+- Check the profile agent limit when creating a profile agent
+  (`POST /profile-agents`) and when claiming one, not only when creating a
+  profile. An account at its limit also can't create a profile agent for
+  another account to claim. An account with no limit in its policy or in
+  `config['profile-http'].limits.profileAgents` (`-1`, the default) sees no
+  change.
+- Require `@bedrock/account@^10.3.0` as a peer dependency.
+
 ## 26.4.0 - 2026-12-15
 
 ### Added
