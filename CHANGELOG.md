@@ -14,12 +14,12 @@
   - An account whose policy does not set these uses the config as before.
 
 ### Changed
-- Check the profile agent limit when creating a profile agent
-  (`POST /profile-agents`) and when claiming one, not only when creating a
-  profile. An account at its limit also can't create a profile agent for
-  another account to claim. An account with no limit in its policy or in
-  `config['profile-http'].limits.profileAgents` (`-1`, the default) sees no
-  change.
+- Check the profile agent limit when creating a profile agent for an account
+  (`POST /profile-agents` with `account`) and when claiming one, not only when
+  creating a profile. The limit is on the profile agents an account holds, so
+  creating one without an `account` is not checked or counted. An account with
+  no limit in its policy or in `config['profile-http'].limits.profileAgents`
+  (`-1`, the default) sees no change.
 - Require `@bedrock/account@^10.3.0` as a peer dependency.
 
 ## 26.4.0 - 2026-12-15
