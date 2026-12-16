@@ -136,9 +136,22 @@ describe('account policies', () => {
       result.status.should.equal(200);
       const initial = await _countMeters();
       _shouldBeLimited(await api.post('/profile-agents', {account, profile}));
-      // also when the profile agent is for another account to claim
-      _shouldBeLimited(await api.post('/profile-agents', {profile}));
       (await _countMeters()).should.equal(initial);
+    });
+    it('not apply the limit to profile agents without an account', async () => {
+      _setPolicy({profiles: {limits: {profileAgents: 1}}});
+      const result = await api.post('/profile-agents', {account, profile});
+      result.status.should.equal(200);
+      const initial = await _countMeters();
+      // the account is at its limit, but does not hold these
+      for(const body of [{profile}, {profile, token: 'test-token'}]) {
+        const {status, data} = await api.post('/profile-agents', body);
+        status.should.equal(200);
+        should.not.exist(data.profileAgent.account);
+      }
+      (await _countMeters()).should.equal(initial + 2);
+      // the account still can't create another for itself
+      _shouldBeLimited(await api.post('/profile-agents', {account, profile}));
     });
     it('apply the policy limit to claims', async () => {
       const {data: {profileAgent: {id: id1}}} = await api.post(
