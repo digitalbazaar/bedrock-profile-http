@@ -1,6 +1,6 @@
 {
   "name": "@bedrock/profile-http",
-  "version": "26.4.1-0",
+  "version": "26.5.0",
   "type": "module",
   "description": "Bedrock Profile HTTP API",
   "main": "./lib/index.js",
