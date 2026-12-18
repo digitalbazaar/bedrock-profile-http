@@ -1,6 +1,6 @@
 # bedrock-profile-http ChangeLog
 
-## 26.5.0 - 2026-12-dd
+## 26.5.0 - 2026-12-18
 
 ### Added
 - Use the account's policy, from `getPolicy()` in `@bedrock/account`, when
