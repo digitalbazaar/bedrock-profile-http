@@ -41,7 +41,7 @@
     "jsonld-signatures": "^11.6.0"
   },
   "peerDependencies": {
-    "@bedrock/account": "^10.3.0",
+    "@bedrock/account": "^10.3.1",
     "@bedrock/app-identity": "^4.0.0",
     "@bedrock/core": "^6.3.0",
     "@bedrock/did-context": "^6.0.0",
